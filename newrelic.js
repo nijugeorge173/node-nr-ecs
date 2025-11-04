@@ -1,5 +1,24 @@
 'use strict'
 
+const fs = require('fs');
+
+/**
+ * Read New Relic license key from Docker secret or environment variable
+ */
+function getNewRelicLicenseKey() {
+  // Try to read from Docker secret first
+  try {
+    if (fs.existsSync('/run/secrets/newrelic_license_key')) {
+      return fs.readFileSync('/run/secrets/newrelic_license_key', 'utf8').trim();
+    }
+  } catch (err) {
+    console.warn('Could not read New Relic license key from Docker secret:', err.message);
+  }
+
+  // Fall back to environment variable
+  return process.env.NEW_RELIC_LICENSE_KEY;
+}
+
 /**
  * New Relic agent configuration.
  *
@@ -15,7 +34,7 @@ exports.config = {
   /**
    * Your New Relic license key.
    */
-  license_key: process.env.NEW_RELIC_LICENSE_KEY,
+  license_key: getNewRelicLicenseKey(),
 
   /**
    * This setting controls distributed tracing.
