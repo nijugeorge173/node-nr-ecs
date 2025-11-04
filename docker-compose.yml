@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - NEW_RELIC_APP_NAME=Node NR ECS App (Development)
+      - NEW_RELIC_LICENSE_KEY=1fbce940f3a1315ee46dcf9021fce21dFFFFNRAL
+      - NEW_RELIC_LOG_LEVEL=info
+      - NEW_RELIC_LOG=/tmp/newrelic_agent.log
+    volumes:
+      - ./src:/usr/src/app/src:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
